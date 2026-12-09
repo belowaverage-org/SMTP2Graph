@@ -106,10 +106,14 @@ public class Worker(ILogger<Worker> Logger) : BackgroundService
             }
             catch
             {
+                Logger.LogInformation(Port, "Error while waiting for response.");
+                break;
+            }
+            if (msg == null)
+            {
                 Logger.LogInformation(Port, "Client disconnected.");
                 break;
             }
-            if (msg == null) continue;
             Logger.LogTrace(Port, "Recieved: {msg}", msg);
             if (msg.StartsWith("HELO") || msg.StartsWith("EHLO"))
             {
