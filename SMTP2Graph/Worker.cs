@@ -97,7 +97,7 @@ public class Worker(ILogger<Worker> Logger) : BackgroundService
         var sr = new StreamReader(stream);
         sw.AutoFlush = true;
         await sw.WriteAsyncExt($"220 {Environment.MachineName} SMTP2Graph Service ready", Logger, Port);
-        while (true)
+        while (client.Connected)
         {
             string? msg = null;
             try
