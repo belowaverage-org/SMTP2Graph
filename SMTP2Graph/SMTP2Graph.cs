@@ -1,17 +1,17 @@
-﻿using Microsoft.Graph;
-using Azure.Identity;
-using System.Net.Sockets;
-using System.Net;
-using System.Text.RegularExpressions;
-using System.Text;
+﻿using Azure.Identity;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Graph;
 using Microsoft.Kiota.Abstractions;
 using Microsoft.Win32;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Hosting;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.RegularExpressions;
 
-namespace SMTP2Graph;
+namespace belowaverage.Service;
 
-public class Worker(ILogger<Worker> Logger) : BackgroundService
+public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
 {
     private readonly string[] GraphScopes = ["https://graph.microsoft.com/.default"];
 
