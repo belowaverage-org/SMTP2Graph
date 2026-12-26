@@ -8,7 +8,7 @@
 		<Nullable>enable</Nullable>
 		<NoWin32Manifest>true</NoWin32Manifest>
 		<IncludeSymbols>false</IncludeSymbols>
-		<ProduceReferenceAssembly>False</ProduceReferenceAssembly>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 		<AssemblyName>BAServiceHost</AssemblyName>
 		<RootNamespace>belowaverage.Service</RootNamespace>
