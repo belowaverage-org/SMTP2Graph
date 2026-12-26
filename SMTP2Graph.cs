@@ -15,7 +15,8 @@ public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
 {
     private readonly string[] GraphScopes = ["https://graph.microsoft.com/.default"];
 
-    private readonly ClientSecretCredentialOptions GraphCredOptions = new() {
+    private readonly ClientSecretCredentialOptions GraphCredOptions = new()
+    {
         AuthorityHost = AzureAuthorityHosts.AzurePublicCloud
     };
 
@@ -122,9 +123,9 @@ public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
             }
             if (msg.StartsWith("MAIL FROM:"))
             {
-                #pragma warning disable SYSLIB1045
+#pragma warning disable SYSLIB1045
                 From = Regex.Match(msg, "<(.*)>").Groups[1].Value;
-                #pragma warning restore SYSLIB1045
+#pragma warning restore SYSLIB1045
                 await sw.WriteAsyncExt("250 OK", Logger, Port);
                 continue;
             }

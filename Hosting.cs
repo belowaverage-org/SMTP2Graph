@@ -8,12 +8,13 @@ namespace belowaverage.Hosting;
 
 public static class Entrypoint
 {
+    internal static List<Type> Services = [];
+    internal static Assembly Self = Assembly.GetExecutingAssembly();
     public static void Main()
     {
-        Assembly self = Assembly.GetExecutingAssembly();
         HostApplicationBuilder appBuilder = Host.CreateApplicationBuilder();
         appBuilder.Services.AddWindowsService((opt) => {
-            opt.ServiceName = self.GetName().Name;
+            opt.ServiceName = Self.GetName().Name!;
         });
         appBuilder.Logging.SetMinimumLevel(LogLevel.Trace);
         appBuilder.Logging.AddSimpleConsole((sc) => {
@@ -26,14 +27,17 @@ public static class Entrypoint
             appBuilder.Logging.AddEventLog();
         }
         appBuilder.Services.AddHostedService<Info>();
-        foreach (Type type in self.GetTypes())
+
+        foreach (Type type in Self.GetTypes())
         {
             if (type.BaseType != typeof(BackgroundService)) continue;
             if (type.Namespace != "belowaverage.Service") continue;
+            Services.Add(type);
             appBuilder.Services.AddSingleton(typeof(IHostedService), type);
         }
-        IHost host = appBuilder.Build();
-        host.Run();
+        
+        IHost app = appBuilder.Build();
+        app.Run();
     }
 }
 
@@ -41,8 +45,10 @@ public class Info(ILogger<Info> Logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        Assembly self = Assembly.GetExecutingAssembly();
-        Logger.LogInformation($"Service Host Name: {self.GetName().Name}.");
-        Logger.LogInformation($"Service Host Version: {self.GetCustomAttribute<AssemblyFileVersionAttribute>().Version}.");
+        Logger.LogInformation($"Service Host Version: {Entrypoint.Self.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version}.");
+        foreach (Type type in Entrypoint.Services)
+        {
+            Logger.LogInformation($"Included Service: {type.Name}.");
+        }
     }
 }
