@@ -62,12 +62,12 @@ internal class Info(ILogger<Info> Logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        Logger.LogInformation($"Service Host Name: {Entrypoint.Name.Name}.");
-        Logger.LogInformation($"Service Host Title: {Entrypoint.Title}.");
-        Logger.LogInformation($"Service Host Version: {Entrypoint.Name.Version}.");
+        Logger.LogInformation("Service Host Name: {Name}.", Entrypoint.Name.Name);
+        Logger.LogInformation("Service Host Title: {Title}.", Entrypoint.Title);
+        Logger.LogInformation("Service Host Version: {Version}.", Entrypoint.Name.Version);
         foreach (Type type in Entrypoint.Services)
         {
-            Logger.LogInformation($"Included Service: {type.Name}.");
+            Logger.LogInformation("Included Service: {Name}.", type.Name);
         }
     }
 }
