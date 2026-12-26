@@ -27,7 +27,6 @@ public static class Entrypoint
             appBuilder.Logging.AddEventLog();
         }
         appBuilder.Services.AddHostedService<Info>();
-
         foreach (Type type in Self.GetTypes())
         {
             if (type.BaseType != typeof(BackgroundService)) continue;
@@ -35,7 +34,6 @@ public static class Entrypoint
             Services.Add(type);
             appBuilder.Services.AddSingleton(typeof(IHostedService), type);
         }
-        
         IHost app = appBuilder.Build();
         app.Run();
     }
