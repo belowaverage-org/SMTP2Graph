@@ -1,9 +1,9 @@
 ﻿using Azure.Identity;
+using belowaverage.Hosting;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Graph;
 using Microsoft.Kiota.Abstractions;
-using Microsoft.Win32;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace belowaverage.Service;
 
-public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
+internal class SMTP2Graph(ILogger<SMTP2Graph> Logger, Helper Helper) : BackgroundService
 {
     private readonly string[] GraphScopes = ["https://graph.microsoft.com/.default"];
 
@@ -33,9 +33,9 @@ public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
         try
         {
             var clientSecretCredential = new ClientSecretCredential(
-                GetConfigOption("TENANT_ID"),
-                GetConfigOption("CLIENT_ID"),
-                GetConfigOption("CLIENT_SECRET"),
+                Helper.GetConfigOption("TENANT_ID"),
+                Helper.GetConfigOption("CLIENT_ID"),
+                Helper.GetConfigOption("CLIENT_SECRET"),
                 GraphCredOptions
             );
             GraphClient = new GraphServiceClient(clientSecretCredential, GraphScopes);
@@ -77,18 +77,6 @@ public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
                 }
             });
         }
-    }
-
-    private string GetConfigOption(string Key)
-    {
-        string? env;
-        env = Environment.GetEnvironmentVariable(Key);
-        if (env != null) return env;
-        if (OperatingSystem.IsWindows()) env = (string?)(Registry.LocalMachine.OpenSubKey(@"SOFTWARE\SMTP2Graph")?.GetValue(Key));
-        if (env != null) return env;
-        Logger.LogCritical("Config option not set: {Key}.", Key);
-        Environment.Exit(0);
-        return string.Empty;
     }
 
     private async Task HandleConnection(TcpClient client, Stream stream, int Port)
@@ -189,9 +177,9 @@ public class SMTP2Graph(ILogger<SMTP2Graph> Logger) : BackgroundService
     }
 }
 
-public static class Extensions
+internal static class Extensions
 {
-    public static async Task WriteAsyncExt(this StreamWriter SW, string? Message, ILogger Logger, int Port)
+    internal static async Task WriteAsyncExt(this StreamWriter SW, string? Message, ILogger Logger, int Port)
     {
         Logger.LogTrace(Port, "Sent: {Message}", Message);
         await SW.WriteAsync($"{Message}\r\n");
